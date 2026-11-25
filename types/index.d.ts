@@ -9,6 +9,11 @@ export type Shot = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'paste-preview': { shots: Shaped<Record<string, Shot>> }
+    'paste-preview': {
+      /** Pictures of sent messages, by label. */
+      shots: Shaped<Record<string, Shot>>
+      /** Pictures in the prompt box's draft, not sent yet, by label. */
+      draft: Shaped<Record<string, Shot>>
+    }
   }
 }
