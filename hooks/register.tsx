@@ -129,6 +129,25 @@ function syncDraft($: EngineInterface, text: string) {
           void debug($, 'error', String(error))
         }
       }
+
+      // Some terminals (herdr) paste an image without leaving a temp file. The newest
+      // label then gets whatever image is on the clipboard now: the one just pasted.
+      const newest = missing[missing.length - 1]
+      if (newest && fresh.length === 0) {
+        const out = `${env.CLAUDE_PLUGIN_DATA}/draft/clip-${now}.png`
+        const grab = await $.process.run([
+          '/usr/bin/osascript',
+          '-e', `set f to open for access POSIX file "${out}" with write permission`,
+          '-e', 'try',
+          '-e', 'write (the clipboard as «class PNGf») to f',
+          '-e', 'end try',
+          '-e', 'close access f',
+        ])
+        if (grab.exitCode === 0) {
+          const shot = await toThumb($, out, `${out}.thumb.png`, newest)
+          if (shot) added[newest] = shot
+        }
+      }
     }
 
     await update($, draft, all => {
